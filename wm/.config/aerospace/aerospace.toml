@@ -219,6 +219,9 @@ automatically-unhide-macos-hidden-apps = false
 [[on-window-detected]]
     if.app-id = 'com.electron.youtube-music-desktop-app'
     run = 'move-node-to-workspace 6'
+[[on-window-detected]]
+    if.app-name-regex-substring = 'musescore'
+    run = ['layout floating', 'move-node-to-workspace 6']
 
 [[on-window-detected]]
     if.app-id = 'cc.arduino.IDE2'
