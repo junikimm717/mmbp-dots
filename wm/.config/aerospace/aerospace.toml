@@ -13,6 +13,11 @@ after-startup-command = [
   'exec-and-forget borders'
 ]
 
+# Notify sketchybar so the workspace indicators update instantly
+exec-on-workspace-change = ['/bin/bash', '-c',
+  'sketchybar --trigger aerospace_workspace_change FOCUSED_WORKSPACE=$AEROSPACE_FOCUSED_WORKSPACE'
+]
+
 # Start AeroSpace at login
 start-at-login = true
 
@@ -65,7 +70,8 @@ automatically-unhide-macos-hidden-apps = false
     inner.horizontal = 12
     inner.vertical =   12
     outer.left =       12
-    outer.bottom =     12
+    # floating sketchybar at the bottom: 12 offset + 32 bar + 12 gap
+    outer.bottom =     56
     outer.top =        12
     outer.right =      12
 

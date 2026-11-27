@@ -1,0 +1,135 @@
+#!/bin/bash
+# sketchybar config for a MacBook Pro + AeroSpace.
+# Lives at the BOTTOM so it never competes with the macOS menu bar, and only
+# shows what the menu bar doesn't: workspaces, layout, window title, and
+# system stats. (Clock, battery, volume, app name stay in the menu bar.)
+
+CONFIG_DIR="${CONFIG_DIR:-$HOME/.config/sketchybar}"
+PLUGIN_DIR="$CONFIG_DIR/plugins"
+source "$CONFIG_DIR/colors.sh"
+source "$CONFIG_DIR/icons.sh"
+
+FONT="JetBrainsMono Nerd Font"
+
+# --- bar ----------------------------------------------------------------
+# Floating, 12pt from the sides and bottom to match aerospace's 12pt gaps.
+# Measured: at position=bottom, y_offset lifts the bar by 2x its value, so
+# y_offset=6 -> 12pt. gaps.outer.bottom = 12 + height + 12 = 56.
+sketchybar --bar \
+  position=bottom \
+  height=32 \
+  color=$BAR_COLOR \
+  border_color=$BAR_BORDER \
+  border_width=1 \
+  corner_radius=10 \
+  blur_radius=30 \
+  padding_left=6 \
+  padding_right=6 \
+  margin=12 \
+  y_offset=6 \
+  topmost=off \
+  sticky=on \
+  font_smoothing=on \
+  display=all
+
+# --- defaults -----------------------------------------------------------
+sketchybar --default \
+  updates=when_shown \
+  icon.font="$FONT:Bold:14.0" \
+  icon.color=$FG \
+  icon.padding_left=8 \
+  icon.padding_right=4 \
+  label.font="$FONT:SemiBold:12.0" \
+  label.color=$FG_DARK \
+  label.padding_left=4 \
+  label.padding_right=8 \
+  background.color=$ITEM_BG \
+  background.corner_radius=7 \
+  background.height=24 \
+  padding_left=3 \
+  padding_right=3
+
+# --- left: workspaces + layout ------------------------------------------
+# One item per AeroSpace workspace. A single hidden controller item updates
+# all of them in one pass, so each event costs one script run, not nine.
+sketchybar --add event aerospace_workspace_change
+
+for sid in $(aerospace list-workspaces --all 2>/dev/null || seq 1 9); do
+  sketchybar --add item "space.$sid" left \
+    --set "space.$sid" \
+      icon="$(ws_icon "$sid")" \
+      icon.font="$FONT:Regular:15.0" \
+      icon.padding_left=8 \
+      icon.padding_right=8 \
+      icon.color=$COMMENT \
+      background.border_color=$ACCENT \
+      background.border_width=0 \
+      label.drawing=off \
+      background.color=$ITEM_BG \
+      padding_left=2 \
+      padding_right=2 \
+      click_script="aerospace workspace $sid"
+done
+
+sketchybar --add item spaces_ctl left \
+  --set spaces_ctl \
+    drawing=off \
+    updates=on \
+    script="$PLUGIN_DIR/aerospace.sh" \
+  --subscribe spaces_ctl aerospace_workspace_change front_app_switched space_windows_change system_woke display_change
+
+# layout of the focused workspace/window; also recolors the window border
+sketchybar --add event aerospace_layout_change
+sketchybar --add item layout left \
+  --set layout \
+    updates=on \
+    padding_left=8 \
+    label.color=$FG \
+    script="$PLUGIN_DIR/layout.sh" \
+  --subscribe layout aerospace_layout_change aerospace_workspace_change front_app_switched system_woke
+
+# --- center: focused window title (the menu bar only names the app) ------
+sketchybar --add item window_title center \
+  --set window_title \
+    icon="󰖯" \
+    icon.color=$MAGENTA \
+    label.color=$FG \
+    label.max_chars=70 \
+    background.drawing=off \
+    update_freq=3 \
+    script="$PLUGIN_DIR/window_title.sh" \
+  --subscribe window_title aerospace_layout_change front_app_switched
+
+# --- right (listed right-to-left): disk, memory, cpu --------------------
+sketchybar --add item disk right \
+  --set disk \
+    icon="󰋊" \
+    icon.color=$BLUE \
+    update_freq=120 \
+    script="$PLUGIN_DIR/disk.sh"
+
+sketchybar --add item mem right \
+  --set mem \
+    icon="󰍛" \
+    icon.color=$CYAN \
+    update_freq=5 \
+    script="$PLUGIN_DIR/mem.sh"
+
+sketchybar --add item cpu right \
+  --set cpu \
+    icon="󰻠" \
+    icon.color=$GREEN \
+    update_freq=5 \
+    script="$PLUGIN_DIR/cpu.sh"
+
+# bridge aerospace socket events (mode, focus, layout) into sketchybar.
+# The listener's process group is tracked by pidfile and killed on reload, so
+# bridges don't pile up (pkill -f would also hit e.g. an editor on the file).
+LISTENER_PID="${TMPDIR:-/tmp}/sketchybar_aerospace_listener.pid"
+[ -f "$LISTENER_PID" ] && kill -- -"$(cat "$LISTENER_PID")" 2>/dev/null
+set -m # own process group, so the kill above takes the whole pipeline
+nohup "$PLUGIN_DIR/aerospace_listener.sh" >/dev/null 2>&1 &
+echo $! > "$LISTENER_PID"
+set +m
+
+sketchybar --update

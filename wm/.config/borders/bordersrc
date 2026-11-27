@@ -1,11 +1,14 @@
 #!/bin/bash
 
+# colors come from the shared palette; layout.sh recolors active_color live
+source "$HOME/.config/sketchybar/colors.sh"
+
 options=(
 	style=round
 	width=6.0
 	hidpi=off
-	active_color=0xffe2e2e3
-	inactive_color=0xff414550
+	active_color=$MODE_BSP
+	inactive_color=$BORDER_INACTIVE
 )
 
 borders "${options[@]}"
