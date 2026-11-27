@@ -17,15 +17,22 @@ step_packages() {
   brew tap nikitabobko/tap || true
   brew tap FelixKratz/formulae || true
   brew tap laishulu/homebrew || true
+  # newer Homebrew refuses third-party formulae until trusted
+  brew trust --formula felixkratz/formulae/sketchybar || true
+  brew trust --formula felixkratz/formulae/borders || true
 
-  brew install tmux neovim kitty asdf macism aerospace jankyborders firefox
+  brew install stow tmux reattach-to-user-namespace neovim kitty asdf macism \
+    aerospace borders sketchybar firefox font-jetbrains-mono-nerd-font \
+    pure zsh-vi-mode zsh-autosuggestions zsh-syntax-highlighting
 
   [ -d ~/.tmux/plugins/tpm ] || git clone https://github.com/tmux-plugins/tpm ~/.tmux/plugins/tpm
 }
 
 step_start_services() {
   eval "$($BREW shellenv)"
-  brew services start jankyborders || true
+  brew services start sketchybar || true
+  # sketchybar lives at the bottom; auto-hide the Dock so they don't collide
+  osascript -e 'tell application "System Events" to set autohide of dock preferences to true' || true
 }
 
 step_asdf() {
