@@ -159,7 +159,7 @@ automatically-unhide-macos-hidden-apps = false
     alt-shift-semicolon = 'mode service'
 
     alt-shift-a = 'exec-and-forget if pgrep kitty; then kitty @ --to unix:/tmp/kitty-launch-socket launch --type=os-window; else kitty --listen-on unix:/tmp/kitty-launch-socket --directory "/Users/junikim/"; fi'
-    alt-enter = 'exec-and-forget if pgrep kitty; then kitty @ --to unix:/tmp/kitty-launch-socket launch --type=os-window; else kitty --listen-on unix:/tmp/kitty-launch-socket --directory "/Users/junikim/"; fi'
+#alt-enter = 'exec-and-forget if pgrep kitty; then kitty @ --to unix:/tmp/kitty-launch-socket launch --type=os-window; else kitty --listen-on unix:/tmp/kitty-launch-socket --directory "/Users/junikim/"; fi'
     alt-shift-w = 'exec-and-forget open -a "Firefox" -n --args --new-window'
 
 [[on-window-detected]]
@@ -177,7 +177,16 @@ automatically-unhide-macos-hidden-apps = false
     if.app-id = 'org.mozilla.firefox'
     run = 'move-node-to-workspace 2'
 [[on-window-detected]]
-    if.app-name-regex-substring = '^Brave Browser$'
+    if.app-id = 'com.brave.Browser'
+    run = 'move-node-to-workspace 2'
+[[on-window-detected]]
+    if.app-id = 'com.apple.Safari'
+    run = 'move-node-to-workspace 2'
+[[on-window-detected]]
+    if.app-id = 'org.chromium.Chromium'
+    run = 'move-node-to-workspace 2'
+[[on-window-detected]]
+    if.app-id = 'com.openai.atlas'
     run = 'move-node-to-workspace 2'
 
 [[on-window-detected]]
@@ -198,9 +207,18 @@ automatically-unhide-macos-hidden-apps = false
 [[on-window-detected]]
     if.app-id = 'com.figma.Desktop'
     run = 'move-node-to-workspace 3'
+[[on-window-detected]]
+    if.app-id = 'com.openai.codex'
+    run = 'move-node-to-workspace 3'
+[[on-window-detected]]
+    if.app-id = 'com.apple.dt.Xcode'
+    run = 'move-node-to-workspace 3'
+[[on-window-detected]]
+    if.app-id = 'com.kapeli.dashdoc'
+    run = 'move-node-to-workspace 3'
 
 [[on-window-detected]]
-    if.app-id = 'com.zoom.video'
+    if.app-id = 'us.zoom.xos'
     run = 'move-node-to-workspace 4'
 [[on-window-detected]]
     if.app-id = 'com.tinyspeck.slackmacgap'
@@ -214,6 +232,15 @@ automatically-unhide-macos-hidden-apps = false
 [[on-window-detected]]
     if.app-id = 'com.kakao.KakaoTalkMac'
     run = ['layout floating', 'move-node-to-workspace 4']
+[[on-window-detected]]
+    if.app-id = 'com.apple.MobileSMS'
+    run = 'move-node-to-workspace 4'
+[[on-window-detected]]
+    if.app-id = 'com.apple.mail'
+    run = 'move-node-to-workspace 4'
+[[on-window-detected]]
+    if.app-id = 'com.apple.FaceTime'
+    run = ['layout floating', 'move-node-to-workspace 4']
 
 [[on-window-detected]]
     if.app-name-regex-substring = 'UTM'
@@ -221,6 +248,9 @@ automatically-unhide-macos-hidden-apps = false
 [[on-window-detected]]
     if.app-name-regex-substring = '^qemu'
     run = ['layout floating', 'move-node-to-workspace 5']
+[[on-window-detected]]
+    if.app-id = 'com.microsoft.rdc.macos'
+    run = 'move-node-to-workspace 5'
 
 [[on-window-detected]]
     if.app-id = 'com.electron.youtube-music-desktop-app'
@@ -228,9 +258,18 @@ automatically-unhide-macos-hidden-apps = false
 [[on-window-detected]]
     if.app-name-regex-substring = 'musescore'
     run = ['layout floating', 'move-node-to-workspace 6']
+[[on-window-detected]]
+    if.app-id = 'com.apple.garageband10'
+    run = 'move-node-to-workspace 6'
+[[on-window-detected]]
+    if.app-id = 'com.apple.Music'
+    run = 'move-node-to-workspace 6'
 
 [[on-window-detected]]
     if.app-id = 'cc.arduino.IDE2'
+    run = 'move-node-to-workspace 3'
+[[on-window-detected]]
+    if.app-id = 'org.sigrok.PulseView'
     run = 'move-node-to-workspace 3'
 
 [[on-window-detected]]

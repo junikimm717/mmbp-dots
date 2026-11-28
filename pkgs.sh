@@ -65,6 +65,35 @@ step_go_tools() {
   asdf reshim golang
 }
 
+step_korean_ime() {
+  # Korean 2-Set (두벌식) next to U.S. Switch with Globe/fn or ctrl+space
+  # (macOS default shortcuts). Caps lock is remapped to Escape (step_capslock),
+  # so it is NOT the Hangul toggle. nvim's im-select.nvim (via macism) drops
+  # back to U.S. on InsertLeave.
+
+  # Enable through the Text Input Sources API: takes effect immediately,
+  # whereas writing AppleEnabledInputSources only applies after re-login.
+  swift - <<'EOF'
+import Carbon
+let id = "com.apple.inputmethod.Korean.2SetKorean"
+let filter = [kTISPropertyInputSourceID as String: id] as CFDictionary
+guard let list = TISCreateInputSourceList(filter, true)?.takeRetainedValue() as? [TISInputSource], !list.isEmpty else {
+  print("not found: \(id)"); exit(1)
+}
+for s in list {
+  let err = TISEnableInputSource(s)
+  print("enable \(id): \(err == noErr ? "ok" : "error \(err)")")
+}
+EOF
+
+  # Globe/fn key: 1 = "Change Input Source"
+  defaults write com.apple.HIToolbox AppleFnUsageType -int 1
+  # Korean IM option as set on the personal MacBook
+  defaults write com.apple.inputmethod.Korean InputFormat -int 2
+  # show the input menu (EN / 한) in the menu bar
+  defaults write com.apple.TextInputMenu visible -bool true
+}
+
 step_capslock() {
   hidutil property --set '{
     "UserKeyMapping":[
@@ -128,6 +157,7 @@ step_packages
 step_start_services
 step_asdf
 step_go_tools
+step_korean_ime
 step_capslock
 step_ssh
 

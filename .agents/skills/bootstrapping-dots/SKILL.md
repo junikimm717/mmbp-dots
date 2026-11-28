@@ -25,7 +25,8 @@ fewer conflicts with MDM and IT.
      Dark, Rose Pine, Kanagawa, Nord, Everforest, or anything else they name.
      Also ask variant if relevant (e.g. tokyonight night/storm/moon).
    - **Optional extras** (multiSelect): asdf + Go/Python/Node, `tmuxs`,
-     Firefox, caps-lock -> escape remap, SSH key generation.
+     Firefox, SSH key generation. (Caps lock -> Escape and Korean input
+     are not optional; see step 3.)
 3. Check the environment: `sw_vers`, `uname -m`, whether `brew` exists,
    whether the user has admin (`id -Gn | grep -qw admin`), and the display
    (`system_profiler SPDisplaysDataType`, look for a notch / "Built-in").
@@ -98,7 +99,7 @@ Optional (ask): `alacritty` (cask, secondary terminal), `zathura` +
 zathura tap also works), `firefox` (aerospace alt-shift-w), `asdf` + latest
 golang/python/nodejs (`pkgs.sh` `step_asdf`), `tmuxs`
 (`go install github.com/junikimm717/tmuxs@latest`; zshrc binds ^F to it),
-caps-lock remap and SSH key (`pkgs.sh` `step_capslock`, `step_ssh`). On a
+SSH key (`pkgs.sh` `step_ssh`). On a
 company laptop, do not generate/replace SSH keys or touch `~/.ssh/config`
 without explicit confirmation; IT may manage them.
 
@@ -126,6 +127,62 @@ reversible):
 - **Auto-hide the Dock** so it doesn't sit under the bar:
   `osascript -e 'tell application "System Events" to set autohide of dock preferences to true'`.
 - Grant Accessibility permission to AeroSpace when it asks (user must click).
+
+### Caps lock -> Escape (required, not optional)
+
+Run `pkgs.sh` `step_capslock`. It remaps with `hidutil` (Caps Lock
+`0x700000039` -> Escape `0x700000029`), which applies immediately to every
+keyboard, and installs `~/Library/LaunchAgents/local.remap.capslock.plist`
+to reapply it at login, because `hidutil` mappings don't survive a reboot.
+
+- `hidutil property --set` **replaces** the whole `UserKeyMapping`. If
+  another remap is ever added (e.g. right command -> F18 for input
+  switching), put every mapping in the same array, in both the command and
+  the LaunchAgent, or the last one set wins.
+- Verify: `hidutil property --get UserKeyMapping` shows the mapping, and
+  `launchctl list | grep local.remap.capslock` shows the agent.
+- The personal MacBook does the same thing through System Settings ->
+  Keyboard -> Modifier Keys instead (`defaults -currentHost read -g
+  com.apple.keyboard.modifiermapping.0-0-0`). That's per keyboard and needs
+  a re-login, so prefer `hidutil` on new machines. Don't copy the
+  Globe/fn -> "no action" entries from that list; the Korean setup uses
+  the Globe key to switch input source.
+- Caps lock is therefore never the Hangul toggle (see below).
+
+### Korean input (required, not optional)
+
+The user types Korean daily. Reproduce the personal MacBook's setup with
+`pkgs.sh` `step_korean_ime` (run it alone: copy the function into a shell,
+or `awk '/^step_korean_ime\(\) \{/{p=1} /^step_capslock\(\) \{/{p=0} p' pkgs.sh`,
+since `sed` stops at the first `}` inside the Swift code):
+
+- Input sources: **U.S.** + **Korean 2-Set (두벌식)**
+  (`com.apple.inputmethod.Korean.2SetKorean`). Enabled through the Text
+  Input Sources API (`TISEnableInputSource`, a short `swift -` snippet) so it
+  works immediately. Writing `AppleEnabledInputSources` with `defaults` only
+  applies after logging out and back in. `swift` comes with the Xcode
+  Command Line Tools (Homebrew installs them).
+- Switching: Globe/fn key = "Change Input Source"
+  (`defaults write com.apple.HIToolbox AppleFnUsageType -int 1`), plus the
+  macOS default ctrl+space / ctrl+opt+space shortcuts (symbolic hotkeys 60
+  and 61; leave them as they are). Caps lock is remapped to Escape
+  (`step_capslock`), so **don't** turn on "Use Caps Lock to switch to and
+  from Latin".
+- Korean IM preference `InputFormat = 2` (`com.apple.inputmethod.Korean`)
+  and the input menu shown in the menu bar (`com.apple.TextInputMenu
+  visible`), both copied from the personal machine.
+- Neovim: `im-select.nvim` + `macism` (core packages) switch back to U.S.
+  on InsertLeave/CmdlineLeave, so normal mode never receives Hangul. Make
+  sure `macism` is on PATH and `macism` prints `com.apple.keylayout.US`.
+- Fonts: kitty and sketchybar fall back to the system Korean font (Apple SD
+  Gothic Neo) on their own. `font-noto-sans-cjk` (cask) is optional, for
+  zathura/LaTeX.
+
+Verify: `defaults read com.apple.HIToolbox AppleEnabledInputSources` lists
+`2SetKorean`; ask the user to press Globe and type 한글 in kitty and in nvim
+insert mode, then Esc and check that normal-mode keys still work. On a
+managed laptop, MDM can restrict input sources; if Korean doesn't appear
+in the list, tell the user so they can ask IT.
 
 ## 4. Re-theme everything
 
@@ -230,9 +287,10 @@ text.
 - Bar geometry: floating, `position=bottom height=32 margin=12
   y_offset=6 corner_radius=10`; aerospace `gaps.outer.bottom = 56`
   (12 + bar + 12). At the bottom, sketchybar lifts the bar by 2x
-  `y_offset` (measured with a zoomed screenshot), so 6 means 12pt and `outer.top = 12` (the menu bar is already
-  outside the usable area). Margin/offset match the 12px window gaps; if
-  any of these change, recompute the bottom gap.
+  `y_offset` (measured with a zoomed screenshot), so 6 means 12pt.
+  `outer.top = 12`, because the menu bar is already outside the usable area.
+  Margin/offset match the 12px window gaps; if any of these change,
+  recompute the bottom gap.
 
 ## 6. Finish
 
